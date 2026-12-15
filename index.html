@@ -430,6 +430,22 @@ body.manual #t-out .w:active{background:var(--surf2)}
 .sgroup .btn.soft{background:var(--surf)}
 .sec .lnk{color:var(--pri);font-size:13px;font-weight:500}
 footer{color:var(--mute);font-size:11.5px;text-align:center;padding:30px 0 0;line-height:1.8}
+.hq-hero{display:grid;gap:10px;justify-items:start}.hq-hero b{font-size:18px;font-weight:600}.hq-hero .lbl{font-size:14px;line-height:1.75}
+.hqc{margin-top:12px}.hqc .m{display:grid;line-height:1.45;min-width:0}.hqc>.row .m{flex:1}
+.hqf{margin-top:8px;gap:6px}.hqf .lbl{display:inline-flex;align-items:center;gap:6px}.hqf .lbl svg{width:16px;height:16px;flex:none}.hqf button{padding:6px 2px;color:var(--red)}
+.hq-top{gap:10px;margin:0 0 2px}.hq-top .m{flex:1;display:grid;min-width:0;line-height:1.4}.hq-top b{font-size:20px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hq-code{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.hq-code b{display:block;font-size:30px;font-weight:700;letter-spacing:6px;line-height:1.3;color:var(--pri);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.hqa .pr:first-child{padding-top:0}.hqa .pr:last-child,#hq-card .pr:last-child,.hqc .pr:last-of-type{border-bottom:0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--priS);color:var(--pri);font-weight:700;font-size:19px}.av.lg{width:52px;height:52px;font-size:22px}
+.it .sn{font-weight:600;font-size:16px;line-height:1.4}.it .end .pill svg,.pr .pill svg,.hql .pill svg{width:14px;height:14px}
+.late{color:var(--red);font-weight:600}
+.shh{margin:8px 2px -4px;font-size:15px;font-weight:600}
+.hql{display:grid}.tl{padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px;gap:10px}.tl:last-child{border-bottom:0}
+.hzr{display:grid;grid-template-columns:minmax(0,6.5em) 1fr auto auto;align-items:center;gap:10px;padding:7px 0;font-size:14.5px}.hzr .bar{height:6px}
+.qa.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sa{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:8px}
+.codein{text-align:center;letter-spacing:6px;font-size:24px!important;font-weight:600;text-transform:uppercase}
+button.pr.hqt{width:100%;text-align:start}
 </style>
 </head>
 <body>
@@ -483,6 +499,7 @@ footer{color:var(--mute);font-size:11.5px;text-align:center;padding:30px 0 0;lin
   <div class="ahead"><div><small id="greet"></small><h1>اليوم</h1></div><div class="acts"><button class="ib" data-open="settings" aria-label="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button></div></div>
   <div class="card goal" id="goal"></div>
   <div id="plan" style="margin-top:12px"></div>
+  <div class="card" id="hq-card" style="margin-top:12px" hidden></div>
   <div class="duo" style="margin-top:12px">
    <button class="card tile" id="tile-rev"></button>
    <button class="card tile" id="tile-new"></button>
@@ -526,6 +543,7 @@ footer{color:var(--mute);font-size:11.5px;text-align:center;padding:30px 0 0;lin
   <div class="card hsum" id="h-sum"></div>
   <div class="card" id="h-rnd" style="margin-top:12px"></div>
   <div class="duo" style="margin-top:12px"><button class="card tile" id="h-err"></button><button class="card tile" id="h-mt"></button></div>
+  <button class="card cta" id="h-hq" style="margin-top:12px" hidden></button>
   <div class="sec"><h2>سورك</h2></div>
   <div class="chips" id="h-filter">
    <button data-f="mine" aria-pressed="false">سوري</button>
@@ -581,6 +599,12 @@ footer{color:var(--mute);font-size:11.5px;text-align:center;padding:30px 0 0;lin
   </details>
   <div class="sec"><h2>سجل التسميع</h2></div>
   <div class="hist" id="t-hist"></div>
+ </section>
+
+ <!-- ===== HALAQA ===== -->
+ <section id="v-halaqa" hidden>
+  <div class="ahead"><div><small>المعلّم وطلابه في مكان واحد</small><h1>الحلقة</h1></div><div class="acts"><button class="ib" id="hq-ref" aria-label="تحديث" hidden><svg class="i"><use href="#i-redo"/></svg></button><button class="ib" data-open="settings" aria-label="الإعدادات"><svg class="i"><use href="#i-gear"/></svg></button></div></div>
+  <div id="hq-body"></div>
  </section>
 </main>
 
@@ -718,6 +742,7 @@ function migrate(){
  st.set=Object.assign({fs:1,theme:'auto',wake:true},st.set||{});
  if(!Array.isArray(st.kp))st.kp=[];if(!st.td)st.td={d:'',p:[]};if(!st.goal)st.goal=5;
  st.au=Object.assign({r:'Husary_128kbps',sp:1,gap:0,ar:3},st.au||{});
+ st.hq=Object.assign({nm:'',tn:'',asg:{},on:0},st.hq||{});if(!st.hq.asg||typeof st.hq.asg!=='object')st.hq.asg={};
  for(const k of ['mw','bm','tlog'])if(!st[k]||typeof st[k]!=='object')st[k]={};
  KP=new Set(st.kp);
 }
@@ -775,14 +800,15 @@ $('m').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;if(b.dataset.open==='settings')openSettings();if(b.dataset.open==='index')openIndex()});
 
 /* ================= routing ================= */
-const VIEWS=['today','mushaf','hifz','test'];let VIEW='today';
+const VIEWS=['today','mushaf','hifz','test','halaqa'];let VIEW='today';
 function route(){
  if(/access_token=|error_description=/.test(location.hash))takeLinkSession();
+ if(/^#join=/.test(location.hash)){PJ=decodeURIComponent(location.hash.slice(6)).replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,8);history.replaceState(null,'',location.pathname+location.search+'#halaqa')}
  let h=location.hash.slice(1);if(h==='tilawa')h='mushaf';const v=VIEWS.includes(h)?h:'today';VIEW=v;
  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.dataset.view=v;
  document.querySelectorAll('.tabbar a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(!Q)return;
- if(v==='today')renderToday();if(v==='hifz')renderHifz();if(v==='mushaf'){renderPage(FLASH);FLASH=0}if(v==='test')renderDueChips();
+ if(v==='today')renderToday();if(v==='hifz')renderHifz();if(v==='halaqa')renderHalaqa();if(v==='mushaf'){renderPage(FLASH);FLASH=0}if(v==='test')renderDueChips();
  if(v!=='test'&&D&&D.active())D.stop().catch(()=>{});
  if(v==='test'&&PL.on)plStop();
  if((v==='mushaf'||v==='hifz')&&!MT)loadMT().catch(()=>{});
@@ -817,7 +843,7 @@ function renderToday(){
  $('w-txt').textContent=ad(wk.reduce((a,x)=>a+x[0],0))+' صفحة';
  $('week').innerHTML=`<span class="gline" style="bottom:calc(${g/mx*100}% * (118 - 24) / 118 + 24px)"></span>`+wk.map(([v,w,td])=>`<div title="${ad(v)} صفحة"><i class="${v>=g?'met':v?'on':''}" style="height:${Math.max(5,v/mx*100)}%"></i><small class="${td?'td':''}">${td?'اليوم':DN[w]}</small></div>`).join('');
  const lt=st.tests[0];
- renderPlan();renderHeat();
+ renderPlan();renderHeat();renderHqCard();
  $('last-test').innerHTML=lt?`<div class="sec"><h2>آخر تسميع</h2><a href="#test" class="lbl" style="color:var(--pri);text-decoration:none">السجل</a></div><div class="hist"><div><span>${esc(lt.t||'')}<small>${esc(lt.d)}</small></span><span class="pill ${lt.score>=95?'tq':lt.score>=80?'sun':'red'}">${ad(lt.score)}٪</span></div></div>`:'';
  updBadge();
 }
@@ -1213,7 +1239,7 @@ function finish(){
  $('t-score').innerHTML=`${ring(score/100,92,9,`<b>${ad(score)}٪</b>`,score>=95?'tq':score>=80?'sun':'')}<div class="st"><b>${verdict}</b><span class="lbl">${ad(ok)} كلمة صحيحة من ${ad(tot)}، ${nxt}</span><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${bad?`<span class="pill red">${ad(bad)} خطأ</span>`:''}${miss?`<span class="pill red">${ad(miss)} سقط</span>`:''}${hint?`<span class="pill sun">${ad(hint)} تلميح</span>`:''}${T.plan&&score>=80?`<button class="btn pri sm" id="t-home">${I('home')}خطة اليوم</button>`:''}${T.rnd?`<button class="btn pri sm" id="t-more">${I('dice')}سؤال آخر</button><button class="btn soft sm" id="t-again">${I('redo')}أعد</button>`:`<button class="btn pri sm" id="t-again">${I('redo')}أعد التسميع</button>`}</div></div>`;
  $('t-status').textContent=verdict;buzz([30,60,30]);
  $('t-score').scrollIntoView({behavior:'smooth',block:'start'});
- if(!T.custom||T.plan)Object.entries(per).forEach(([s,P])=>{
+ if(!T.custom||T.plan||T.asg)Object.entries(per).forEach(([s,P])=>{
   const h=st.hifz[s]||(st.hifz[s]={up:0}),sc=Math.round(P.ok/P.tot*100);
   h.rev=today();h.score=sc;h.errs=P.errs.slice(0,60);
   if(sc>=90&&P.a1<=(h.up||0)+1)h.up=Math.max(h.up||0,P.a2);
@@ -1221,6 +1247,7 @@ function finish(){
  const [ls,la]=T.list[T.c-1];
  st.tests.unshift({d:today(),t:T.c-1===last()?T.title:T.title+' (حتى '+Q[ls-1][0]+' '+ad(la)+')',score});st.tests=st.tests.slice(0,40);
  logMistakes();const td0=today();st.tlog[td0]=(st.tlog[td0]||0)+1;
+ if(T.asg)hqDone(T.asg,score);
  if(T.plan&&score>=80&&st.plan&&st.plan.today&&!st.plan.today.done[T.plan]){markPlanDone(T.plan);setTimeout(()=>toast('سُجّل إنجازك في خطة اليوم','calendar'),700)}
  save();renderHist();renderDueChips();updBadge();
 }
@@ -1628,6 +1655,7 @@ function renderTools(){
  $('h-err').innerHTML=`<span class="ic red">${I('target')}</span><span class="lbl">أخطائي</span><b>${nw?plural(nw,'كلمة واحدة','كلمتان','كلمات','كلمة'):'لا أخطاء بعد'}</b><span class="lbl">${nw?'في '+plural(E.length,'آية واحدة','آيتين','آيات','آية'):'تُجمع من تسميعك تلقائيًا'}</span>`;
  const P=MT?mtPairs().length:null;
  $('h-mt').innerHTML=`<span class="ic pri">${I('twin')}</span><span class="lbl">المتشابهات</span><b>${P==null?'…':P?plural(P,'موضع واحد','موضعان','مواضع','موضعًا'):'لا متشابهات بعد'}</b><span class="lbl">${P?'في محفوظك، مع الفروق':'تظهر حين تحفظ آيات متشابهة'}</span>`;
+ renderHqTile();
  if(!MT)loadMT().then(()=>{if(VIEW==='hifz')renderTools()}).catch(()=>{const b=$('h-mt').querySelector('b');if(b)b.textContent='تعذّر التحميل'});
 }
 $('h-err').addEventListener('click',openErrors);
@@ -1664,6 +1692,9 @@ function mergeSt(a,b){
  const bm=Object.assign({},od.bm||{});for(const [g,e] of Object.entries(nw.bm||{})){const p=bm[g];bm[g]=p&&(p.d||'')>(e.d||'')?p:e}o.bm=bm;
  o.mw=nw.mw||od.mw||{};
  if(a.plan&&b.plan&&a.plan.today&&b.plan.today&&a.plan.today.d===b.plan.today.d&&a.plan.v===b.plan.v&&o.plan&&o.plan.today)o.plan.today.done=Object.assign({},a.plan.today.done,b.plan.today.done);
+ {const ha=a.hq||{},hb=b.hq||{},A={};for(const k of new Set([...Object.keys(ha.asg||{}),...Object.keys(hb.asg||{})])){const x=(ha.asg||{})[k],y=(hb.asg||{})[k];
+  if(!x||!y){A[k]=x||y;continue}const s=Math.max(x.s==null?-1:x.s,y.s==null?-1:y.s);A[k]={d:(x.d||'')>(y.d||'')?x.d:y.d};if(s>=0)A[k].s=s;if(x.m||y.m)A[k].m=1}
+  o.hq=Object.assign({},od.hq||{},nw.hq||{},{asg:A,on:ha.on||hb.on?1:0})}
  o.ts=Math.max(a.ts||0,b.ts||0);
  return o;
 }
@@ -1676,7 +1707,9 @@ async function syncNow(quiet){
   if(remote){const before=JSON.stringify(st);st=mergeSt(st,remote);migrate();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
    if(JSON.stringify(st)!==before){applySettings();if(!sheetOn)route();else if(VIEW==='today')renderToday()}}
   await api('/rest/v1/progress?on_conflict=user_id',{method:'POST',headers:Object.assign({Prefer:'resolution=merge-duplicates,return=minimal'},hd),body:{user_id:AUTH.uid,data:st,updated_at:new Date().toISOString()}});
-  AUTH.last=Date.now();saveAuth();if(!quiet)toast('تمّت المزامنة','redo');
+  AUTH.last=Date.now();saveAuth();
+  if(st.hq.on||VIEW==='halaqa'){try{if(!hqOk()||Date.now()-HLQ.at>45000||VIEW==='halaqa')await hqLoad();await hqPublish(hd)}catch(e){}hqRefresh()}
+  if(!quiet)toast('تمّت المزامنة','redo');
  }catch(e){if(e.status===401||e.status===403){if(!quiet)toast('انتهت جلستك، سجّل الدخول مرة أخرى','x');AUTH=null;saveAuth()}else if(!quiet)toast('تعذّرت المزامنة، تحقّق من الاتصال','x')}
  finally{syBusy=false;syncUI()}
 }
@@ -1710,6 +1743,241 @@ function takeLinkSession(){if(!SY)return false;const h=location.hash;
  if(/error_description=/.test(h)){const q=new URLSearchParams(h.slice(1));history.replaceState(null,'',location.pathname+location.search+'#today');setTimeout(()=>toast(/expired/i.test(q.get('error_description')||q.get('error_code')||'')?'انتهت صلاحية رابط الدخول، اطلب رمزًا جديدًا':'تعذّر الدخول بالرابط، اطلب رمزًا جديدًا','x'),600);return true}
  if(!/access_token=/.test(h))return false;const q=new URLSearchParams(h.slice(1));
  setSession(q.get('access_token'),q.get('refresh_token'));history.replaceState(null,'',location.pathname+location.search+'#today');setTimeout(()=>{toast('أهلًا بك، جارٍ مزامنة تقدمك','check');syncNow(false)},600);return true}
+
+/* ================= HALAQA: a teacher, their students, assignments ================= */
+const HQK='rafiq-hq';
+let HLQ=null,HQV='',HQP=null,PJ='';
+try{HLQ=JSON.parse(localStorage.getItem(HQK));if(HLQ){HLQ.at=0;/* shown at once, refreshed on the first sync */if(!Array.isArray(HLQ.hs)||!Array.isArray(HLQ.ms)||!Array.isArray(HLQ.as))HLQ=null}}catch(e){HLQ=null}
+const hqSave=()=>{try{if(HLQ)localStorage.setItem(HQK,JSON.stringify(HLQ));else localStorage.removeItem(HQK)}catch(e){}};
+const hqOk=()=>!!(SY&&AUTH&&HLQ&&HLQ.uid===AUTH.uid);
+const hqT=()=>hqOk()?HLQ.hs.filter(h=>h.teacher===AUTH.uid):[];
+const hqS=()=>hqOk()?HLQ.hs.filter(h=>h.teacher!==AUTH.uid):[];
+const hqH=id=>hqOk()&&HLQ.hs.find(h=>h.id===id)||null;
+const hqMem=id=>HLQ.ms.filter(m=>m.halaqa_id===id&&m.user_id!==AUTH.uid);
+const hqAsgOf=id=>HLQ.as.filter(a=>a.halaqa_id===id);
+const hqHd=async()=>({Authorization:'Bearer '+await token()});
+const myAsg=()=>{if(!hqOk())return [];const ids=new Set(hqS().map(h=>h.id));return HLQ.as.filter(a=>ids.has(a.halaqa_id)&&(!a.student||a.student===AUTH.uid))};
+const asgSt=(a,sum)=>((sum?sum.asg:st.hq.asg)||{})[a.id]||null;
+const asgOk=x=>!!(x&&(x.m||x.s>=80));
+const asgList=a=>{const o=[];for(let g=a.g1;g<=a.g2;g++)o.push(g);return o};
+const AK={hifz:['احفظ','sprout','sun','حفظ جديد'],rev:['راجع','redo','pri','مراجعة'],test:['سمّع','mic','tq','تسميع']};
+const tmrw=()=>{const d=new Date();d.setDate(d.getDate()+1);return today(d)};
+function dueLbl(d){if(!d)return '';if(d===today())return 'موعده اليوم';if(d===tmrw())return 'موعده غدًا';if(d<today())return 'فات موعده';
+ let t=d;try{t=new Date(d+'T12:00').toLocaleDateString('ar-u-ca-gregory-nu-arab',{weekday:'long',day:'numeric',month:'long'})}catch(e){}return 'موعده '+t}
+const scP=v=>v>=95?'tq':v>=80?'sun':'red';
+let SWC=null;
+function surWC(s,up){if(!SWC){SWC=[];for(let x=1;x<=114;x++){const n=Q[x-1][2].length,c=[0];for(let a=1;a<=n;a++)c[a]=c[a-1]+tokens(x,a).length;SWC[x]=c}}const c=SWC[s];return c?c[Math.max(0,Math.min(up,c.length-1))]:0}
+const hzJuz=hz=>{let w=0;for(const [s,up] of hz||[])w+=surWC(s,up);return w/(wpp()*604/30)};
+const jzTxt=j=>j<0.05?'آيات قليلة':j<0.9?'نحو '+(j<0.35?'ربع':j<0.65?'نصف':'ثلاثة أرباع')+' جزء':j>=29.9?'القرآن كاملًا':'نحو '+plural(Math.round(j),'جزء','جزأين','أجزاء','جزءًا');
+const memTxt=hz=>{const j=hzJuz(hz);if(j>=0.25)return jzTxt(j);const n=(hz||[]).reduce((a,x)=>a+x[1],0);return n?plural(n,'آية واحدة','آيتين','آيات','آية'):''};
+const memShort=hz=>{const j=hzJuz(hz);if(j>=0.95)return ad((j<10?j.toFixed(1):String(Math.round(j))).replace(/\.0$/,'').replace('.','٫'))+' جزء';if(j>=0.25)return (j<0.35?'ربع':j<0.65?'نصف':'ثلاثة أرباع')+' جزء';const n=(hz||[]).reduce((a,x)=>a+x[1],0);return n?ad(n)+' آية':'—'};
+const actAgo=(s,m)=>{const t=s&&s.at||Date.parse(m.updated_at||'')||0;return t&&s&&s.at?ago(t):'لم يُزامن بعد'};
+
+/* a student writes their own summary: never trust its shape before showing it to the teacher */
+const nm_=(v,lo,hi)=>{v=Math.round(+v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):lo};
+const ds_=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+function cleanSum(s){s=s&&typeof s==='object'&&!Array.isArray(s)?s:{};const A=Array.isArray;
+ const o={at:nm_(s.at,0,9e15),sk:nm_(s.sk,0,1e5),wk:nm_(s.wk,0,1e5),td:nm_(s.td,0,1e4),due:nm_(s.due,0,114)};
+ o.hz=(A(s.hz)?s.hz:[]).slice(0,120).filter(A).map(x=>{const sr=nm_(x[0],0,114);return sr?[sr,nm_(x[1],0,Q[sr-1][2].length),x[2]==null?null:nm_(x[2],0,100),ds_(x[3])]:null}).filter(x=>x&&x[1]>0);
+ o.t=(A(s.t)?s.t:[]).slice(0,20).filter(A).map(x=>[ds_(x[0]),String(x[1]==null?'':x[1]).slice(0,100),nm_(x[2],0,100)]);
+ o.mw=(A(s.mw)?s.mw:[]).slice(0,40).filter(A).map(x=>{const [g,k]=String(x[0]).split(':').map(Number);return Number.isInteger(g)&&Number.isInteger(k)&&g>=1&&g<=TOTAL&&k>=0&&k<tokens(GS[g],GA[g]).length?[g+':'+k,nm_(x[1],1,1e4),ds_(x[2])]:null}).filter(Boolean);
+ o.asg={};if(s.asg&&typeof s.asg==='object')for(const [k,v] of Object.entries(s.asg).slice(0,500)){if(!v||typeof v!=='object')continue;const e={d:ds_(v.d)};if(v.s!=null)e.s=nm_(v.s,0,100);if(v.m)e.m=1;o.asg[k]=e}
+ return o}
+async function hqLoad(){
+ if(!SY||!AUTH)return null;if(HQP)return HQP;
+ HQP=(async()=>{const hd=await hqHd();
+  const hs=await api('/rest/v1/halaqas?select=id,name,tname,code,teacher,created_at&order=created_at',{headers:hd})||[];
+  let ms=[],as=[];
+  if(hs.length){const inn='in.('+hs.map(h=>h.id).join(',')+')';
+   [ms,as]=await Promise.all([api('/rest/v1/halaqa_members?select=halaqa_id,user_id,name,summary,updated_at,joined_at&halaqa_id='+inn+'&order=joined_at',{headers:hd}),
+    api('/rest/v1/assignments?select=id,halaqa_id,student,kind,g1,g2,note,due,created_at&halaqa_id='+inn+'&order=created_at.desc',{headers:hd})])}
+  ms=(ms||[]).map(m=>Object.assign({},m,{name:String(m.name||'').slice(0,60),summary:cleanSum(m.summary)}));
+  HLQ={uid:AUTH.uid,at:Date.now(),hs,ms,as:as||[]};hqSave();
+  if(!hs.length&&st.hq.on){st.hq.on=0;save()}else if(hs.length&&!st.hq.on){st.hq.on=1;save()}
+  return HLQ})();
+ try{return await HQP}finally{HQP=null}
+}
+function hqSummary(){
+ const hz=[];for(let s=1;s<=114;s++){const h=st.hifz[s];if(h&&h.up)hz.push([s,h.up,h.score==null?null:h.score,h.rev||''])}
+ const mw=Object.entries(st.mw||{}).sort((a,b)=>b[1][0]-a[1][0]||((b[1][1]||'')>(a[1][1]||'')?1:-1)).slice(0,30).map(([k,v])=>[k,v[0],v[1]||'']);
+ let wk=0;for(let i=0;i<7;i++){const x=new Date();x.setDate(x.getDate()-i);wk+=st.plog[today(x)]||0}
+ const ids=new Set(myAsg().map(a=>a.id)),asg={};for(const [k,v] of Object.entries(st.hq.asg||{}))if(ids.has(k))asg[k]=v;
+ return {v:1,at:Date.now(),hz,t:st.tests.slice(0,10).map(t=>[t.d,String(t.t||'').slice(0,80),t.score]),mw,sk:streak(),wk,td:todayPages(),due:dueList().length,asg};
+}
+async function hqPublish(hd){if(!hqS().length)return;hd=hd||await hqHd();
+ await api('/rest/v1/halaqa_members?user_id=eq.'+encodeURIComponent(AUTH.uid),{method:'PATCH',headers:Object.assign({Prefer:'return=minimal'},hd),body:{summary:hqSummary(),updated_at:new Date().toISOString()}})}
+function hqRefresh(){if(VIEW==='halaqa')renderHalaqa();else if(VIEW==='today')renderHqCard();else if(VIEW==='hifz')renderHqTile()}
+const hqFail=e=>toast(e&&e.status===401?'انتهت جلستك، سجّل الدخول مرة أخرى':'تعذّر الاتصال بالخادم، تحقّق من الإنترنت','x');
+/* called when a test started from an assignment finishes */
+function hqDone(id,score){const A=st.hq.asg||(st.hq.asg={}),p=A[id];
+ if(!p||p.s==null||score>p.s)A[id]=Object.assign({},p,{d:today(),s:score});
+ if(score>=80)setTimeout(()=>toast('أُرسلت نتيجتك لمعلّمك','send'),900);
+ setTimeout(()=>{if(hqOk())hqPublish().catch(()=>{})},300)}
+
+/* ---------- rows ---------- */
+function asgRow(a,x,end,sub){const [vb,ic,c]=AK[a.kind]||AK.rev,ok=asgOk(x),late=!ok&&a.due&&a.due<today();
+ const bits=[sub||'',a.due?(late?'<span class="late">فات موعده</span>':esc(dueLbl(a.due))):'',x&&x.s!=null&&!sub?'نتيجتك '+ad(x.s)+'٪':'',a.note&&!sub?esc(a.note):''].filter(Boolean);
+ return `<div class="pr${ok?' done':''}"><span class="ic ${ok?'tq':c}">${I(ok?'check':ic)}</span><div class="m"><b>${vb}: ${esc(rangeLabel(asgList(a)))}</b><span class="lbl">${bits.join('، ')}</span></div>${end||''}</div>`}
+const myEnd=(a,x)=>asgOk(x)?`<span class="pill tq">${x.s!=null?ad(x.s)+'٪':'تم'}</span>`:`<button class="btn pri sm" data-a="asgo" data-id="${a.id}">ابدأ</button>`;
+function stuRow(m,A){const s=m.summary||{},mine=A.filter(a=>!a.student||a.student===m.user_id),dn=mine.filter(a=>asgOk(asgSt(a,s))).length,lt=(s.t||[])[0],j=hzJuz(s.hz);
+ const mt=memTxt(s.hz),meta=[mt?'يحفظ '+mt:'لم يسجّل حفظًا بعد',s.sk>1?'مواظب '+plural(s.sk,'يوم','يومين','أيام','يومًا'):'','آخر نشاط '+actAgo(s,m)].filter(Boolean).join('، ');
+ return `<button class="it" data-a="stu" data-u="${m.user_id}" data-h="${m.halaqa_id}"><span class="av">${esc((m.name||'؟').trim().charAt(0)||'؟')}</span><span class="m"><b class="sn">${esc(m.name||'طالب')}</b><span class="mt">${meta}</span></span><span class="end">${lt?`<span class="pill ${scP(lt[2])}">${ad(lt[2])}٪</span>`:''}${mine.length?`<span class="pill ${dn===mine.length?'tq':''}" title="الواجبات المنجزة">${I('check')}${ad(dn)}/${ad(mine.length)}</span>`:''}</span></button>`}
+
+/* ---------- main view ---------- */
+const HQHERO=`<div class="card hq-hero"><span class="ic pri">${I('users')}</span><b>حلقة التحفيظ في جيبك</b><span class="lbl">ينشئ المعلّم حلقة ويرسل كودها لطلابه، فيكلّفهم بالحفظ والمراجعة والتسميع، ويرى تقدّم كل طالب ونتائج تسميعه والكلمات التي يخطئ فيها. والطالب يرى واجباته ويسمّعها بصوته فتصل نتيجته لمعلّمه.</span></div>`;
+function renderHalaqa(){
+ const el=$('hq-body');if(!el)return;$('hq-ref').hidden=!(SY&&AUTH);
+ if(!SY){el.innerHTML=HQHERO+'<p class="empty">يحتاج وضع الحلقة تفعيل الحساب والمزامنة في التطبيق أولًا.</p>';return}
+ if(!AUTH){el.innerHTML=HQHERO+(PJ?`<div class="note" style="margin-top:12px">دُعيت إلى حلقة بالكود <b dir="ltr">${esc(PJ)}</b>. سجّل دخولك لتنضم.</div>`:'')+`<div class="sgroup" id="s-sync" style="margin-top:12px"><h4>سجّل دخولك أولًا</h4>${syncInner()}</div>`;return}
+ if(!hqOk()){el.innerHTML='<p class="empty">جارٍ تحميل حلقاتك…</p>';hqLoad().then(()=>{if(VIEW==='halaqa')renderHalaqa()},e=>{if(VIEW!=='halaqa')return;el.innerHTML=HQHERO+`<p class="empty">تعذّر تحميل الحلقات.</p><button class="btn soft wide" data-a="hqreload">${I('redo')}حاول مرة أخرى</button>`;if(e&&e.status===401)hqFail(e)});return}
+ const hv=HQV&&hqH(HQV);
+ if(hv&&hv.teacher===AUTH.uid){el.innerHTML=hqDash(hv);return}
+ HQV='';const S=hqS(),T=hqT();
+ el.innerHTML=(S.length||T.length?'':HQHERO)+S.map(h=>{const A=myAsg().filter(a=>a.halaqa_id===h.id),P=A.filter(a=>!asgOk(asgSt(a)));
+  return `<div class="card hqc"><div class="row sp"><div class="m"><span class="lbl">${h.tname?'حلقتك مع '+esc(h.tname):'حلقتك'}</span><b class="ttl">${esc(h.name)}</b></div><span class="pill ${P.length?'sun':'tq'}">${P.length?plural(P.length,'واجب واحد','واجبان','واجبات','واجبًا'):'لا واجبات معلّقة'}</span></div>
+  ${A.length?A.slice(0,15).map(a=>asgRow(a,asgSt(a),myEnd(a,asgSt(a)))).join(''):'<p class="lbl" style="margin:12px 0 2px">لم يكلّفك معلّمك بواجب بعد.</p>'}
+  <div class="row sp hqf"><span class="lbl">${I('eye')}يرى معلّمك ملخص حفظك ونتائج تسميعك</span><button class="lbl" data-a="hqleave" data-h="${h.id}">مغادرة</button></div></div>`}).join('')
+ +T.map(h=>{const M=hqMem(h.id),act=M.filter(m=>m.summary&&m.summary.at&&today(new Date(m.summary.at))===today()).length;
+  return `<button class="card cta hqc" data-a="hqopen" data-h="${h.id}"><span class="ic pri">${I('users')}</span><span class="m"><span class="lbl">أنت معلّم هذه الحلقة</span><b>${esc(h.name)}</b><span class="lbl">${M.length?plural(M.length,'طالب واحد','طالبان','طلاب','طالبًا')+'، '+(act?plural(act,'واحد نشط','اثنان نشطان','نشطون','نشطًا')+' اليوم':'لا نشاط اليوم'):'الكود '+esc(h.code)+'، لم ينضم أحد بعد'}</span></span>${I('fwd')}</button>`}).join('')
+ +`<div class="agrid" style="margin-top:14px"><button class="btn soft" data-a="hqjoin">${I('plus')}انضم بكود</button><button class="btn soft" data-a="hqnew">${I('users')}أنشئ حلقة</button></div>`;
+ if(PJ){const c=PJ;PJ='';if(S.some(h=>h.code===c))toast('أنت عضو في هذه الحلقة','users');else openJoin(c)}
+}
+function hqDash(h){const M=hqMem(h.id),A=hqAsgOf(h.id);
+ return `<div class="row hq-top"><button class="ib" data-a="hqback" aria-label="رجوع">${I('back')}</button><div class="m"><span class="lbl">لوحة المعلّم</span><b>${esc(h.name)}</b></div><button class="ib" data-a="hqedit" data-h="${h.id}" aria-label="إعدادات الحلقة">${I('gear')}</button></div>
+ <div class="card hq-code"><div><span class="lbl">كود الانضمام</span><b dir="ltr">${esc(h.code)}</b></div><button class="btn pri sm" data-a="hqshare" data-h="${h.id}">${I('send')}ادعُ طلابك</button></div>
+ <div class="sec"><h2>الواجبات</h2><button class="btn soft sm" data-a="asnew" data-h="${h.id}">${I('plus')}واجب جديد</button></div>
+ <div class="card hqa">${A.length?A.map(a=>{const tg=a.student?M.filter(m=>m.user_id===a.student):M,dn=tg.filter(m=>asgOk(asgSt(a,m.summary))).length,who=a.student?(tg[0]?esc(tg[0].name):'طالب غادر'):'لكل الطلاب';
+   return asgRow(a,null,`<button class="pill ${tg.length&&dn===tg.length?'tq':''}" data-a="asinfo" data-id="${a.id}" aria-label="من أنجز">${I('check')}${ad(dn)}/${ad(tg.length)}</button>`,who)}).join(''):`<p class="lbl" style="margin:0">${M.length?'لم تكلّف طلابك بشيء بعد. أرسل أول واجب.':'أرسل الكود لطلابك، ثم كلّفهم بالواجبات من هنا.'}</p>`}</div>
+ <div class="sec"><h2>الطلاب</h2><span class="lbl">${M.length?plural(M.length,'طالب واحد','طالبان','طلاب','طالبًا'):''}</span></div>
+ <div class="list">${M.length?M.slice().sort((a,b)=>((b.summary||{}).at||0)-((a.summary||{}).at||0)).map(m=>stuRow(m,A)).join(''):`<div class="card empty">لم ينضم أحد بعد.<br>أرسل الكود <b dir="ltr">${esc(h.code)}</b> لطلابك ليضيفوه من «الحلقة» في تطبيقهم.</div>`}</div>`}
+
+/* ---------- Today card + Hifz tile ---------- */
+function renderHqCard(){const el=$('hq-card');if(!el)return;
+ if(!hqOk()||!(hqS().length||hqT().length)){el.hidden=true;el.innerHTML='';return}
+ const P=myAsg().filter(a=>!asgOk(asgSt(a))).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1),T=hqT();let h='';
+ if(hqS().length){h+=`<div class="row sp"><span class="ttl">واجب الحلقة</span>${P.length>1?`<span class="pill sun">${plural(P.length,'واجب','واجبان','واجبات','واجبًا')}</span>`:''}</div>`;
+  h+=P.length?P.slice(0,2).map(a=>asgRow(a,asgSt(a),myEnd(a,asgSt(a)))).join(''):`<div class="pr done"><span class="ic tq">${I('check')}</span><div class="m"><b>لا واجبات معلّقة</b><span class="lbl">أنجزت كل ما كلّفك به معلّمك</span></div></div>`}
+ h+=T.map(x=>{const M=hqMem(x.id),act=M.filter(m=>m.summary&&m.summary.at&&today(new Date(m.summary.at))===today()).length;
+  return `<button class="pr hqt" data-a="hqopen" data-h="${x.id}"><span class="ic pri">${I('users')}</span><div class="m"><b>${esc(x.name)}</b><span class="lbl">${M.length?plural(M.length,'طالب واحد','طالبان','طلاب','طالبًا')+'، '+(act?plural(act,'واحد نشط','اثنان نشطان','نشطون','نشطًا')+' اليوم':'لا نشاط اليوم'):'لم ينضم أحد بعد'}</span></div>${I('fwd')}</button>`}).join('');
+ el.innerHTML=h;el.hidden=false}
+function renderHqTile(){const el=$('h-hq');if(!el)return;el.hidden=!SY;if(!SY)return;
+ const S=hqS(),T=hqT(),P=myAsg().filter(a=>!asgOk(asgSt(a))).length;
+ el.innerHTML=`<span class="ic pri">${I('users')}</span><span class="m"><b>الحلقة</b><span class="lbl">${S.length||T.length?[S.length?(P?plural(P,'واجب معلّق','واجبان معلّقان','واجبات معلّقة','واجبًا معلّقًا'):'لا واجبات معلّقة'):'',T.length?'تدير '+plural(T.length,'حلقة','حلقتين','حلقات','حلقة'):''].filter(Boolean).join('، '):'انضم لحلقة معلّمك أو أنشئ حلقتك'}</span></span>${I('fwd')}`}
+const hqClick=e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a](b,e)};
+$('v-halaqa').addEventListener('click',hqClick);$('hq-card').addEventListener('click',hqClick);
+$('h-hq').addEventListener('click',()=>{HQV='';go('halaqa')});
+$('hq-ref').addEventListener('click',async()=>{const b=$('hq-ref');b.disabled=true;try{await hqLoad();await hqPublish().catch(()=>{});renderHalaqa();toast('حُدّثت الحلقة','redo')}catch(e){hqFail(e)}finally{b.disabled=false}});
+ACT.hqreload=()=>renderHalaqa();
+/* coming back to the app: pick up new assignments and students' progress */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!SY||!AUTH||!st.hq.on||syBusy)return;if(hqOk()&&Date.now()-HLQ.at<60000)return;hqLoad().then(hqRefresh,()=>{})});
+ACT.hqopen=b=>{HQV=b.dataset.h;if(VIEW==='halaqa'){renderHalaqa();scrollTo(0,0)}else go('halaqa')};
+ACT.hqback=()=>{HQV='';renderHalaqa();scrollTo(0,0)};
+
+/* ---------- student: join, leave, work on an assignment ---------- */
+function openJoin(code){
+ sheet(`<div class="sh-t"><span class="ic pri">${I('users')}</span><div style="flex:1"><div class="nm" style="font-size:22px">انضم لحلقة</div><span class="lbl">اطلب الكود من معلّمك</span></div><button class="ib" data-a="close" aria-label="إغلاق">${I('x')}</button></div>
+ <label class="field"><span>كود الحلقة</span><input id="hj-code" class="codein" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" dir="ltr" placeholder="K7Q2MX" value="${esc(code||'')}"></label>
+ <label class="field"><span>اسمك كما يراه المعلّم</span><input id="hj-name" type="text" maxlength="60" autocomplete="name" value="${esc(st.hq.nm||'')}" placeholder="اسمك"></label>
+ <span class="lbl">بانضمامك يرى معلّمك ملخص حفظك ونتائج تسميعك والكلمات التي تخطئ فيها. لا يرى بريدك ولا ملاحظاتك.</span>
+ <button class="btn pri wide" data-a="hqjoingo">${I('check')}انضم</button>`);
+ setTimeout(()=>{const i=$(code?'hj-name':'hj-code');if(i&&!i.value)i.focus()},150)}
+ACT.hqjoin=()=>openJoin('');
+ACT.hqjoingo=async b=>{const code=($('hj-code').value||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(),nm=($('hj-name').value||'').trim().slice(0,60);
+ if(code.length<4){toast('اكتب كود الحلقة','x');return}if(!nm){toast('اكتب اسمك ليعرفك معلّمك','x');return}
+ b.disabled=true;
+ try{const r=await api('/rest/v1/rpc/join_halaqa',{method:'POST',headers:await hqHd(),body:{p_code:code,p_name:nm}});
+  st.hq.nm=nm;st.hq.on=1;save();await hqLoad();await hqPublish().catch(()=>{});
+  closeSheet(()=>{HQV='';if(VIEW==='halaqa')renderHalaqa();else go('halaqa')});toast('انضممت إلى «'+(r&&r.name||'الحلقة')+'»','users')}
+ catch(e){b.disabled=false;const m=e.message||'';toast(e.status===404||/not found/.test(m)?'الكود غير صحيح، تأكد منه مع معلّمك':/own halaqa/.test(m)?'هذه حلقتك أنت، لا تحتاج الانضمام لها':/too many/.test(m)?'وصلت للحد الأعلى من الحلقات':'تعذّر الانضمام، تحقّق من الاتصال','x')}};
+ACT.hqleave=async b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='اضغط للتأكيد';return}
+ try{await api('/rest/v1/halaqa_members?halaqa_id=eq.'+b.dataset.h+'&user_id=eq.'+encodeURIComponent(AUTH.uid),{method:'DELETE',headers:Object.assign({Prefer:'return=minimal'},await hqHd())});await hqLoad();renderHalaqa();toast('غادرت الحلقة','check')}catch(e){hqFail(e)}};
+const asgById=id=>hqOk()&&HLQ.as.find(x=>x.id===id)||null;
+ACT.asgo=b=>{const a=asgById(b.dataset.id);if(!a)return;const L=asgList(a),h=hqH(a.halaqa_id),[vb,ic,c]=AK[a.kind]||AK.rev,x=asgSt(a);
+ sheet(`<div class="sh-t"><span class="ic ${c}">${I(ic)}</span><div style="flex:1;min-width:0"><div class="nm" style="font-size:22px">${vb}: ${esc(rangeLabel(L))}</div><span class="lbl">${esc(h?h.name:'')}${a.due?'، '+esc(dueLbl(a.due)):''}، ${pgLabel(pagesOf(L))}</span></div><button class="ib" data-a="close" aria-label="إغلاق">${I('x')}</button></div>
+ ${a.note?`<div class="note"><b>من معلّمك: </b>${esc(a.note)}</div>`:''}
+ ${x&&x.s!=null?`<span class="lbl">أفضل نتيجة لك: ${ad(x.s)}٪${x.s<80?'، تحتاج ٨٠٪ ليُحسب منجزًا':''}</span>`:''}
+ <div class="qa three"><button data-a="asread" data-id="${a.id}">${I('book')}اقرأ في المصحف</button><button data-a="aslisten" data-id="${a.id}">${I('headphones')}استمع وكرّر</button><button data-a="astest" data-id="${a.id}">${I('mic')}سمّع</button></div>
+ ${a.kind==='test'?`<button class="btn pri wide" data-a="astest" data-id="${a.id}">${I('mic')}سمّع الآن وتصل نتيجتك لمعلّمك</button>`:`<button class="btn pri wide" data-a="asdone" data-id="${a.id}">${I('check')}أنجزته</button><span class="lbl" style="text-align:center">أو سمّعه فتصل نتيجتك لمعلّمك تلقائيًا</span>`}`)};
+ACT.asread=b=>{const a=asgById(b.dataset.id);if(!a)return;closeSheet(()=>{st.lastPage=pageOf(a.g1);MASK=false;FLASH=a.g1;go('mushaf')})};
+ACT.aslisten=b=>{const a=asgById(b.dataset.id);if(a)openRepeat(asgList(a))};
+ACT.astest=b=>{const a=asgById(b.dataset.id);if(!a)return;const L=asgList(a),[vb]=AK[a.kind]||AK.rev;
+ closeSheet(()=>{MASK=false;setupCustom(lst(L),vb+': '+rangeLabel(L),{asg:a.id});go('test')})};
+ACT.asdone=b=>{const a=asgById(b.dataset.id);if(!a)return;const A=st.hq.asg||(st.hq.asg={});A[a.id]=Object.assign({},A[a.id],{d:today(),m:1});save();
+ closeSheet(()=>hqRefresh());toast('سُجّل إنجازك وأُبلغ معلّمك','send');hqPublish().catch(()=>{})};
+
+/* ---------- teacher: create, edit, invite, assign, follow up ---------- */
+ACT.hqnew=()=>{sheet(`<div class="sh-t"><span class="ic pri">${I('users')}</span><div style="flex:1"><div class="nm" style="font-size:22px">حلقة جديدة</div><span class="lbl">ستحصل على كود ترسله لطلابك</span></div><button class="ib" data-a="close" aria-label="إغلاق">${I('x')}</button></div>
+ <label class="field"><span>اسم الحلقة</span><input id="hn-name" type="text" maxlength="60" placeholder="مثل: حلقة الفجر"></label>
+ <label class="field"><span>اسمك كما يراه الطلاب</span><input id="hn-t" type="text" maxlength="60" value="${esc(st.hq.tn||'')}" placeholder="مثل: الشيخ أحمد"></label>
+ <button class="btn pri wide" data-a="hqnewgo">${I('check')}أنشئ الحلقة</button>`);setTimeout(()=>{const i=$('hn-name');if(i)i.focus()},150)};
+ACT.hqnewgo=async b=>{const nm=($('hn-name').value||'').trim(),tn=($('hn-t').value||'').trim();if(!nm){toast('اكتب اسم الحلقة','x');return}
+ b.disabled=true;
+ try{const r=await api('/rest/v1/rpc/create_halaqa',{method:'POST',headers:await hqHd(),body:{p_name:nm,p_tname:tn}});st.hq.tn=tn;st.hq.on=1;save();await hqLoad();
+  closeSheet(()=>{HQV=r.id;if(VIEW==='halaqa'){renderHalaqa();scrollTo(0,0)}else go('halaqa')});toast('أُنشئت الحلقة، كودها '+r.code,'users')}
+ catch(e){b.disabled=false;toast(/too many/.test(e.message||'')?'وصلت للحد الأعلى من الحلقات':'تعذّر إنشاء الحلقة، تحقّق من الاتصال','x')}};
+ACT.hqshare=b=>{const h=hqH(b.dataset.h);if(!h)return;const url=location.origin+location.pathname+'#join='+h.code,
+ txt=`انضم إلى «${h.name}» في رفيق الحفظ\nكود الحلقة: ${h.code}\n${url}`;
+ const copy=()=>navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(()=>toast('نُسخت الدعوة، أرسلها لطلابك','copy'),()=>toast('كود الحلقة: '+h.code,'users')):toast('كود الحلقة: '+h.code,'users');
+ if(navigator.share)navigator.share({title:'رفيق الحفظ',text:`انضم إلى «${h.name}» في رفيق الحفظ. كود الحلقة: ${h.code}`,url}).catch(e=>{if(e&&e.name!=='AbortError')copy()});else copy()};
+ACT.hqedit=b=>{const h=hqH(b.dataset.h);if(!h)return;
+ sheet(`<div class="row sp"><b class="ttl" style="font-size:18px">إعدادات الحلقة</b><button class="ib" data-a="close" aria-label="إغلاق">${I('x')}</button></div>
+ <label class="field"><span>اسم الحلقة</span><input id="he-name" type="text" maxlength="60" value="${esc(h.name)}"></label>
+ <label class="field"><span>اسمك كما يراه الطلاب</span><input id="he-t" type="text" maxlength="60" value="${esc(h.tname||'')}"></label>
+ <button class="btn pri wide" data-a="hqeditgo" data-h="${h.id}">حفظ</button>
+ <button class="btn danger wide" data-a="hqdel" data-h="${h.id}">حذف الحلقة</button><span class="lbl">حذف الحلقة يزيل طلابها وواجباتها من القائمة، ولا يمسّ تقدّم الطلاب في تطبيقاتهم.</span>`)};
+ACT.hqeditgo=async b=>{const nm=($('he-name').value||'').trim();if(!nm){toast('اكتب اسم الحلقة','x');return}b.disabled=true;
+ try{await api('/rest/v1/halaqas?id=eq.'+b.dataset.h,{method:'PATCH',headers:Object.assign({Prefer:'return=minimal'},await hqHd()),body:{name:nm,tname:($('he-t').value||'').trim()}});await hqLoad();closeSheet(()=>renderHalaqa());toast('حُفظت','check')}catch(e){b.disabled=false;hqFail(e)}};
+ACT.hqdel=async b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='اضغط مرة أخرى لحذف الحلقة نهائيًا';return}
+ try{await api('/rest/v1/halaqas?id=eq.'+b.dataset.h,{method:'DELETE',headers:Object.assign({Prefer:'return=minimal'},await hqHd())});HQV='';await hqLoad();closeSheet(()=>renderHalaqa());toast('حُذفت الحلقة','check')}catch(e){hqFail(e)}};
+function openAsg(hid){const h=hqH(hid);if(!h)return;const M=hqMem(hid),last=hqAsgOf(hid)[0];
+ let g1=1,len=7;if(last){g1=Math.min(TOTAL,last.g2+1);len=last.g2-last.g1+1}
+ const s0=GS[g1],a1=GA[g1],n0=Q[s0-1][2].length,a2=Math.min(n0,a1+len-1);
+ const so=s=>Q.map((x,i)=>`<option value="${i+1}"${i+1===s?' selected':''}>${ad(i+1)}. ${esc(x[0])}</option>`).join('');
+ sheet(`<div class="sh-t"><span class="ic pri">${I('plus')}</span><div style="flex:1"><div class="nm" style="font-size:22px">واجب جديد</div><span class="lbl">${esc(h.name)}</span></div><button class="ib" data-a="close" aria-label="إغلاق">${I('x')}</button></div>
+ <div class="seg pick" id="as-k">${Object.entries(AK).map(([k,v],i)=>`<button data-v="${k}" aria-pressed="${i===(last&&last.kind==='test'?2:0)}">${v[3]}</button>`).join('')}</div>
+ <div class="field"><span>من</span><div class="sa"><select id="as-s1" aria-label="السورة">${so(s0)}</select><input id="as-a1" type="number" inputmode="numeric" min="1" max="${n0}" value="${a1}" aria-label="من الآية"></div></div>
+ <div class="field"><span>إلى</span><div class="sa"><select id="as-s2" aria-label="السورة">${so(s0)}</select><input id="as-a2" type="number" inputmode="numeric" min="1" max="${n0}" value="${a2}" aria-label="إلى الآية"></div></div>
+ <span class="lbl" id="as-sum"></span>
+ <div class="two"><label class="field"><span>لمن؟</span><select id="as-to"><option value="">كل الطلاب</option>${M.map(m=>`<option value="${m.user_id}">${esc(m.name||'طالب')}</option>`).join('')}</select></label>
+ <label class="field"><span>موعد التسليم</span><input id="as-due" type="date" value="${tmrw()}" min="${today()}"></label></div>
+ <label class="field"><span>ملاحظة للطالب (اختياري)</span><input id="as-note" type="text" maxlength="300" placeholder="مثل: انتبه للمدود في آخر الآيات"></label>
+ <button class="btn pri wide" data-a="asgo2" data-h="${hid}">${I('send')}أرسل الواجب</button>`);
+ const upd=()=>{const r=asRange();$('as-sum').textContent=r?rangeLabel(r.L,3)+'، '+pgLabel(pagesOf(r.L)):'النهاية قبل البداية'};
+ const fix=(sid,aid)=>{const s=+$(sid).value,i=$(aid);i.max=Q[s-1][2].length;if(+i.value>+i.max)i.value=i.max};
+ $('as-s1').addEventListener('change',()=>{const s1=+$('as-s1').value;$('as-a1').value=1;fix('as-s1','as-a1');if(+$('as-s2').value<s1){$('as-s2').value=s1}if(+$('as-s2').value===s1)$('as-a2').value=Q[s1-1][2].length;fix('as-s2','as-a2');upd()});
+ $('as-s2').addEventListener('change',()=>{$('as-a2').value=Q[+$('as-s2').value-1][2].length;fix('as-s2','as-a2');upd()});
+ ['as-a1','as-a2'].forEach(id=>$(id).addEventListener('input',upd));upd()}
+function asRange(){const s1=+$('as-s1').value,s2=+$('as-s2').value,n1=Q[s1-1][2].length,n2=Q[s2-1][2].length;
+ const a1=Math.max(1,Math.min(n1,+$('as-a1').value||1)),a2=Math.max(1,Math.min(n2,+$('as-a2').value||n2)),g1=gi(s1,a1),g2=gi(s2,a2);
+ if(g2<g1)return null;const L=[];for(let g=g1;g<=g2;g++)L.push(g);return {g1,g2,L}}
+ACT.asnew=b=>openAsg(b.dataset.h);
+ACT.asgo2=async b=>{const r=asRange();if(!r){toast('آية النهاية قبل البداية','x');return}if(r.L.length>700){toast('المقطع طويل جدًا، قسّمه على أكثر من واجب','x');return}
+ const k=document.querySelector('#as-k [aria-pressed=true]'),body={halaqa_id:b.dataset.h,kind:k?k.dataset.v:'hifz',g1:r.g1,g2:r.g2,student:$('as-to').value||null,due:$('as-due').value||null,note:($('as-note').value||'').trim().slice(0,300)};
+ b.disabled=true;
+ try{const row=await api('/rest/v1/assignments',{method:'POST',headers:Object.assign({Prefer:'return=representation'},await hqHd()),body});HLQ.as.unshift(Array.isArray(row)?row[0]:row);hqSave();closeSheet(()=>renderHalaqa());toast('أُرسل الواجب','send')}
+ catch(e){b.disabled=false;hqFail(e)}};
+ACT.asinfo=b=>{const a=asgById(b.dataset.id);if(!a)return;const M=hqMem(a.halaqa_id),tg=a.student?M.filter(m=>m.user_id===a.student):M,[vb,ic,c]=AK[a.kind]||AK.rev;
+ sheet(`<div class="sh-t"><span class="ic ${c}">${I(ic)}</span><div style="flex:1;min-width:0"><div class="nm" style="font-size:22px">${vb}: ${esc(rangeLabel(asgList(a)))}</div><span class="lbl">${a.student?'لطالب واحد':'لكل الطلاب'}${a.due?'، '+esc(dueLbl(a.due)):''}</span></div><button class="ib" data-a="close" aria-label="إغلاق">${I('x')}</button></div>
+ ${a.note?`<div class="note">${esc(a.note)}</div>`:''}
+ <div class="hql">${tg.map(m=>{const x=asgSt(a,m.summary);return `<div class="row sp tl"><span>${esc(m.name||'طالب')}</span>${asgOk(x)?`<span class="pill tq">${I('check')}${x.s!=null?ad(x.s)+'٪':'أنجزه'}</span>`:x&&x.s!=null?`<span class="pill red">حاول ${ad(x.s)}٪</span>`:'<span class="pill">لم ينجزه بعد</span>'}</div>`}).join('')||'<p class="lbl">لا أحد</p>'}</div>
+ <button class="btn danger wide" data-a="asdel" data-id="${a.id}">حذف الواجب</button>`)};
+ACT.asdel=async b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='اضغط للتأكيد';return}
+ try{await api('/rest/v1/assignments?id=eq.'+b.dataset.id,{method:'DELETE',headers:Object.assign({Prefer:'return=minimal'},await hqHd())});HLQ.as=HLQ.as.filter(x=>x.id!==b.dataset.id);hqSave();closeSheet(()=>renderHalaqa());toast('حُذف الواجب','check')}catch(e){hqFail(e)}};
+ACT.stu=b=>{const m=hqOk()&&HLQ.ms.find(x=>x.user_id===b.dataset.u&&x.halaqa_id===b.dataset.h);if(!m)return;const s=m.summary||{},A=hqAsgOf(m.halaqa_id).filter(a=>!a.student||a.student===m.user_id);
+ const hz=(s.hz||[]).slice().sort((x,y)=>x[0]-y[0]),j=hzJuz(hz);
+ const E={};for(const [k,n] of s.mw||[]){const [g,i]=String(k).split(':').map(Number);if(!(g>=1&&g<=TOTAL))continue;(E[g]||(E[g]={g,w:{},n:0})).w[i]=n;E[g].n+=n}
+ const EA=Object.values(E).sort((x,y)=>y.n-x.n).slice(0,8);
+ let jd='';try{jd=new Date(m.joined_at).toLocaleDateString('ar-u-ca-gregory-nu-arab',{day:'numeric',month:'long'})}catch(e){}
+ sheet(`<div class="sh-t"><span class="av lg">${esc((m.name||'؟').trim().charAt(0)||'؟')}</span><div style="flex:1;min-width:0"><div class="nm" style="font-size:22px">${esc(m.name||'طالب')}</div><span class="lbl">${jd?'انضم في '+jd+'، ':''}آخر نشاط ${actAgo(s,m)}</span></div><button class="ib" data-a="close" aria-label="إغلاق">${I('x')}</button></div>
+ <div class="hstat"><div><b>${memShort(hz)}</b><span>المحفوظ</span></div><div><b>${ad(s.wk||0)}</b><span>صفحة هذا الأسبوع</span></div><div><b>${ad(s.due||0)}</b><span>سور تحتاج مراجعة</span></div></div>
+ <h4 class="shh">الواجبات</h4>${A.length?A.slice(0,10).map(a=>{const x=asgSt(a,s);return asgRow(a,x,asgOk(x)?`<span class="pill tq">${x.s!=null?ad(x.s)+'٪':'أنجزه'}</span>`:x&&x.s!=null?`<span class="pill red">${ad(x.s)}٪</span>`:'<span class="pill">لم ينجزه</span>',a.student?'له وحده':'لكل الطلاب')}).join(''):'<p class="lbl">لا واجبات له بعد.</p>'}
+ <h4 class="shh">آخر التسميع</h4>${(s.t||[]).length?`<div class="hql">${s.t.slice(0,8).map(([d,t,sc])=>`<div class="row sp tl"><span>${esc(t)}<small class="lbl"> ${esc(d)}</small></span><span class="pill ${scP(sc)}">${ad(sc)}٪</span></div>`).join('')}</div>`:'<p class="lbl">لم يسمّع بعد.</p>'}
+ ${EA.length?`<h4 class="shh">أكثر ما يخطئ فيه</h4><div class="list">${EA.map(x=>`<div class="res-it"><span class="qq">${errHtml(x.g,x.w)} <span class="num">﴿${ad(GA[x.g])}﴾</span></span><span class="lbl">${esc(sname(GS[x.g]))}، الآية ${ad(GA[x.g])}</span></div>`).join('')}</div>`:''}
+ <h4 class="shh">السور المحفوظة</h4>${hz.length?`<div class="hql">${hz.map(([sr,up,sc])=>{const n=Q[sr-1][2].length;return `<div class="hzr"><span>${esc(Q[sr-1][0])}</span><div class="bar"><i style="width:${Math.min(100,up/n*100)}%"></i></div><span class="lbl">${up>=n?'كاملة':ad(up)+' من '+ad(n)}</span>${sc!=null?`<span class="pill ${scP(sc)}">${ad(sc)}٪</span>`:'<span></span>'}</div>`}).join('')}</div>`:'<p class="lbl">لم يسجّل حفظًا بعد.</p>'}
+ <button class="btn danger wide" data-a="sturm" data-u="${m.user_id}" data-h="${m.halaqa_id}">إزالة من الحلقة</button>`)};
+ACT.sturm=async b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='اضغط للتأكيد';return}
+ try{await api('/rest/v1/halaqa_members?halaqa_id=eq.'+b.dataset.h+'&user_id=eq.'+b.dataset.u,{method:'DELETE',headers:Object.assign({Prefer:'return=minimal'},await hqHd())});HLQ.ms=HLQ.ms.filter(x=>!(x.user_id===b.dataset.u&&x.halaqa_id===b.dataset.h));hqSave();closeSheet(()=>renderHalaqa());toast('أُزيل الطالب من الحلقة','check')}catch(e){hqFail(e)}};
+{const so=ACT.sout;ACT.sout=b=>{so(b);if(!AUTH){HLQ=null;HQV='';hqSave();if(VIEW==='halaqa')renderHalaqa()}}}
 
 function initDictation(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
