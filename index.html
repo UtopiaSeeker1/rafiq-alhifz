@@ -117,7 +117,7 @@ body.focus .tabbar{transform:translateY(140%);opacity:0;pointer-events:none}
 .seg button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:var(--sh2)}
 .field{display:grid;gap:6px}
 .field>span{font-size:13px;color:var(--mute);font-weight:500}
-input[type=number],input[type=search],input[type=text],select{min-height:48px;width:100%;border-radius:14px;border:1px solid var(--line);background:var(--surf2);padding:0 14px;font-size:16px;appearance:none;-webkit-appearance:none}
+input[type=number],input[type=search],input[type=text],input[type=email],select{min-height:48px;width:100%;border-radius:14px;border:1px solid var(--line);background:var(--surf2);padding:0 14px;font-size:16px;appearance:none;-webkit-appearance:none}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d6684' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-left:40px}
 input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px var(--priS)}
 input[type=range]{width:100%;accent-color:var(--pri);height:28px}
@@ -426,6 +426,7 @@ body.manual #t-out .w{cursor:pointer;border-radius:8px;transition:background .15
 body.manual #t-out .w:active{background:var(--surf2)}
 .cue1{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.cue1 .lbl{font-size:12px}.cue1 .hintw{color:var(--qink);font-size:19px}
 .mtop .mt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgroup .btn.soft{background:var(--surf)}
 .sec .lnk{color:var(--pri);font-size:13px;font-weight:500}
 footer{color:var(--mute);font-size:11.5px;text-align:center;padding:30px 0 0;line-height:1.8}
 </style>
@@ -601,6 +602,7 @@ footer{color:var(--mute);font-size:11.5px;text-align:center;padding:30px 0 0;lin
 <input type="file" id="imp" accept="application/json,.json" hidden>
 
 <script src="quran.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -701,7 +703,7 @@ let st={};
 try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 st=Object.assign({read:{},last:null,khatmas:0,log:{},plog:{},hifz:{},tests:[]},st);
 let saveT=0;
-function save(now){st.ts=Date.now();clearTimeout(saveT);const w=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};if(now)w();else saveT=setTimeout(w,250)}
+function save(now){st.ts=Date.now();clearTimeout(saveT);const w=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};if(now)w();else saveT=setTimeout(w,250);syncSoon()}
 addEventListener('pagehide',()=>save(true));
 let KP=new Set();
 function migrate(){
@@ -774,6 +776,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if
 /* ================= routing ================= */
 const VIEWS=['today','mushaf','hifz','test'];let VIEW='today';
 function route(){
+ if(/access_token=|error_description=/.test(location.hash))takeLinkSession();
  let h=location.hash.slice(1);if(h==='tilawa')h='mushaf';const v=VIEWS.includes(h)?h:'today';VIEW=v;
  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.dataset.view=v;
  document.querySelectorAll('.tabbar a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -1034,7 +1037,8 @@ function openSettings(){
  <label class="switch"><span>تلوين أحكام التجويد</span><input type="checkbox" id="s-tj" ${st.set.tj?'checked':''}></label><button class="btn soft sm" data-a="tjleg" style="justify-self:start">${I('drop')}دليل الألوان</button></div>
  <div class="sgroup"><h4>الاستماع</h4><label class="field"><span>القارئ</span><select id="s-rec">${RECITERS.map(([k,n])=>`<option value="${k}" ${k===st.au.r?'selected':''}>${n}</option>`).join('')}</select></label><span class="lbl">التلاوات تُشغَّل من الإنترنت. يمكنك ضبط التكرار والسرعة من زر الاستماع في المصحف أو من صفحة السورة.</span></div>
  <div class="sgroup"><label class="switch"><span>إبقاء الشاشة مضاءة أثناء القراءة</span><input type="checkbox" id="s-wake" ${st.set.wake?'checked':''}></label></div>
- <div class="sgroup"><h4>نسخة احتياطية</h4><span class="lbl">تقدمك محفوظ على هذا الجهاز فقط. صدّره لتنقله لجهاز آخر أو تحتفظ به.</span><div class="agrid"><button class="btn soft" data-a="exp">${I('down')}تصدير</button><button class="btn soft" data-a="imp">${I('up')}استيراد</button></div></div>
+ ${syncBox()}
+ <div class="sgroup"><h4>نسخة احتياطية</h4><span class="lbl" id="s-bk">${SY&&AUTH?'تقدمك محفوظ في حسابك، ويمكنك أيضًا تصدير نسخة في ملف.':'تقدمك محفوظ على هذا الجهاز فقط. صدّره لتنقله لجهاز آخر أو تحتفظ به.'}</span><div class="agrid"><button class="btn soft" data-a="exp">${I('down')}تصدير</button><button class="btn soft" data-a="imp">${I('up')}استيراد</button></div></div>
  <button class="btn danger wide" data-a="reset">مسح كل البيانات</button>`);
  $('s-fs').addEventListener('input',e=>{st.set.fs=+e.target.value;applySettings()});
  $('s-fs').addEventListener('change',()=>save());
@@ -1534,6 +1538,84 @@ function renderTools(){
 $('h-err').addEventListener('click',openErrors);
 $('h-mt').addEventListener('click',()=>{if(MT)openMT();else loadMT().then(openMT).catch(()=>toast('تعذّر تحميل المتشابهات، تحقّق من الاتصال','x'))});
 
+/* ================= ACCOUNT & SYNC (Supabase) ================= */
+const SY=window.RAFIQ_SYNC&&window.RAFIQ_SYNC.url&&window.RAFIQ_SYNC.key?{url:window.RAFIQ_SYNC.url.replace(/\/+$/,''),key:window.RAFIQ_SYNC.key}:null;
+const AKEY='rafiq-auth';
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
+let syT=0,syBusy=false,syStep=null;
+const saveAuth=()=>{try{if(AUTH)localStorage.setItem(AKEY,JSON.stringify(AUTH));else localStorage.removeItem(AKEY)}catch(e){}};
+function jwtBody(t){try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return {}}}
+function setSession(at,rt,email){const p=jwtBody(at);AUTH={at,rt,exp:(p.exp||0)*1000||Date.now()+3e6,uid:p.sub,email:email||p.email||'',last:AUTH&&AUTH.last||0};saveAuth()}
+async function api(path,opt){opt=opt||{};const h=Object.assign({apikey:SY.key,'Content-Type':'application/json'},opt.headers||{});
+ const r=await fetch(SY.url+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+ const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+ if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;throw e}return j}
+async function token(){if(!AUTH)throw new Error('signed out');
+ if(Date.now()>AUTH.exp-6e4){const j=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:AUTH.rt}});setSession(j.access_token,j.refresh_token,AUTH.email)}
+ return AUTH.at}
+/* merge two saved states: nothing recorded on either device is lost */
+function mergeSt(a,b){
+ if(!b||typeof b!=='object'||!('hifz' in b))return a;
+ a=JSON.parse(JSON.stringify(a));b=JSON.parse(JSON.stringify(b));
+ const nw=(b.ts||0)>(a.ts||0)?b:a,od=nw===a?b:a,o=Object.assign({},od,nw);
+ const ka=a.khatmas||0,kb=b.khatmas||0;o.khatmas=Math.max(ka,kb);
+ o.kp=ka===kb?[...new Set([...(a.kp||[]),...(b.kp||[])])].sort((x,y)=>x-y):((ka>kb?a:b).kp||[]);
+ for(const k of ['plog','log','tlog']){const m=Object.assign({},a[k]||{});for(const [d,v] of Object.entries(b[k]||{}))m[d]=Math.max(m[d]||0,v);o[k]=m}
+ if(a.td&&b.td&&a.td.d===b.td.d)o.td={d:a.td.d,p:[...new Set([...(a.td.p||[]),...(b.td.p||[])])]};
+ const Hh={};for(const s of new Set([...Object.keys(a.hifz||{}),...Object.keys(b.hifz||{})])){const x=(a.hifz||{})[s],y=(b.hifz||{})[s];
+  if(!x||!y){Hh[s]=x||y;continue}const r=(y.rev||'')>(x.rev||'')?y:(x.rev||'')>(y.rev||'')?x:(nw===b?y:x);Hh[s]=Object.assign({},r,{up:Math.max(x.up||0,y.up||0)})}
+ o.hifz=Hh;
+ const seen=new Set();o.tests=[...(a.tests||[]),...(b.tests||[])].filter(t=>{const k=t.d+'|'+t.t+'|'+t.score;if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>(y.d||'').localeCompare(x.d||'')).slice(0,40);
+ const bm=Object.assign({},od.bm||{});for(const [g,e] of Object.entries(nw.bm||{})){const p=bm[g];bm[g]=p&&(p.d||'')>(e.d||'')?p:e}o.bm=bm;
+ o.mw=nw.mw||od.mw||{};
+ if(a.plan&&b.plan&&a.plan.today&&b.plan.today&&a.plan.today.d===b.plan.today.d&&a.plan.v===b.plan.v&&o.plan&&o.plan.today)o.plan.today.done=Object.assign({},a.plan.today.done,b.plan.today.done);
+ o.ts=Math.max(a.ts||0,b.ts||0);
+ return o;
+}
+async function syncNow(quiet){
+ if(!SY||!AUTH||syBusy)return;syBusy=true;clearTimeout(syT);syncUI('…');
+ try{
+  const at=await token(),hd={Authorization:'Bearer '+at};
+  const rows=await api('/rest/v1/progress?select=data,updated_at&user_id=eq.'+encodeURIComponent(AUTH.uid),{headers:hd});
+  const remote=rows&&rows[0]&&rows[0].data;
+  if(remote){const before=JSON.stringify(st);st=mergeSt(st,remote);migrate();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+   if(JSON.stringify(st)!==before){applySettings();if(!sheetOn)route();else if(VIEW==='today')renderToday()}}
+  await api('/rest/v1/progress?on_conflict=user_id',{method:'POST',headers:Object.assign({Prefer:'resolution=merge-duplicates,return=minimal'},hd),body:{user_id:AUTH.uid,data:st,updated_at:new Date().toISOString()}});
+  AUTH.last=Date.now();saveAuth();if(!quiet)toast('تمّت المزامنة','redo');
+ }catch(e){if(e.status===401||e.status===403){if(!quiet)toast('انتهت جلستك، سجّل الدخول مرة أخرى','x');AUTH=null;saveAuth()}else if(!quiet)toast('تعذّرت المزامنة، تحقّق من الاتصال','x')}
+ finally{syBusy=false;syncUI()}
+}
+function syncSoon(){if(!SY||!AUTH)return;clearTimeout(syT);syT=setTimeout(()=>syncNow(true),15000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syT&&AUTH){clearTimeout(syT);syncNow(true)}});
+const ago=t=>{if(!t)return 'لم تتم بعد';const m=Math.round((Date.now()-t)/6e4);return m<1?'الآن':m<60?'قبل '+plural(m,'دقيقة','دقيقتين','دقائق','دقيقة'):m<1440?'قبل '+plural(Math.round(m/60),'ساعة','ساعتين','ساعات','ساعة'):new Date(t).toLocaleDateString('ar-SA')};
+function syncInner(){
+ if(AUTH)return `<div class="row"><span class="ic tq">${I('check')}</span><div style="flex:1;display:grid;line-height:1.45;min-width:0"><b style="font-weight:600;overflow:hidden;text-overflow:ellipsis">${esc(AUTH.email||'حسابك')}</b><span class="lbl" id="sy-last">آخر مزامنة: ${ago(AUTH.last)}</span></div></div>
+  <div class="agrid"><button class="btn pri" data-a="ssync">${I('redo')}زامن الآن</button><button class="btn soft" data-a="sout">تسجيل الخروج</button></div><span class="lbl">يُحفظ تقدمك في حسابك ويتزامن تلقائيًا بين أجهزتك.</span>`;
+ if(syStep)return `<span class="lbl">أرسلنا رمز الدخول إلى ${esc(syStep)}. اكتبه هنا، أو افتح الرابط الذي في الرسالة على هذا الجهاز.</span>
+  <input id="sy-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="رمز الدخول" dir="ltr" style="text-align:center;letter-spacing:4px">
+  <div class="agrid"><button class="btn pri" data-a="sverify">دخول</button><button class="btn soft" data-a="sback">تغيير البريد</button></div>`;
+ return `<span class="lbl">بدون كلمة مرور: يصلك رمز على بريدك، ويتزامن تقدمك بين جوالك وكمبيوترك.</span>
+  <input id="sy-em" type="email" inputmode="email" autocomplete="email" placeholder="بريدك الإلكتروني" dir="ltr">
+  <button class="btn pri wide" data-a="sotp">أرسل رمز الدخول</button>`;
+}
+function syncUI(state){const el=$('s-sync');if(!el)return;if(state==='…'){const l=$('sy-last');if(l)l.textContent='جارٍ المزامنة…';return}el.innerHTML='<h4>الحساب والمزامنة</h4>'+syncInner();const bk=$('s-bk');if(bk)bk.textContent=AUTH?'تقدمك محفوظ في حسابك، ويمكنك أيضًا تصدير نسخة في ملف.':'تقدمك محفوظ على هذا الجهاز فقط. صدّره لتنقله لجهاز آخر أو تحتفظ به.'}
+const syncBox=()=>SY?`<div class="sgroup" id="s-sync"><h4>الحساب والمزامنة</h4>${syncInner()}</div>`:'';
+ACT.sotp=async b=>{const em=($('sy-em').value||'').trim();if(!/^\S+@\S+\.\S+$/.test(em)){toast('اكتب بريدًا صحيحًا','x');return}
+ b.disabled=true;try{await api('/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:{email:em,create_user:true}});syStep=em;syncUI();setTimeout(()=>{const c=$('sy-code');if(c)c.focus()},100)}
+ catch(e){b.disabled=false;toast(e.status===429?'طلبات كثيرة، انتظر دقيقة ثم حاول':'تعذّر الإرسال، تحقّق من الاتصال','x')}};
+ACT.sverify=async b=>{const code=($('sy-code').value||'').replace(/\s/g,'');if(!code){toast('اكتب الرمز','x');return}
+ b.disabled=true;try{const j=await api('/auth/v1/verify',{method:'POST',body:{type:'email',email:syStep,token:code}});setSession(j.access_token,j.refresh_token,syStep);syStep=null;syncUI();toast('أهلًا بك، جارٍ مزامنة تقدمك','check');await syncNow(true);toast('تمّت المزامنة','redo')}
+ catch(e){b.disabled=false;toast('الرمز غير صحيح أو انتهت صلاحيته','x')}};
+ACT.sback=()=>{syStep=null;syncUI()};
+ACT.ssync=()=>syncNow(false);
+ACT.sout=b=>{if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='اضغط للتأكيد';return}const at=AUTH&&AUTH.at;AUTH=null;saveAuth();syncUI();toast('سجّلت الخروج، وبقي تقدمك على هذا الجهاز','check');
+ if(at)fetch(SY.url+'/auth/v1/logout',{method:'POST',headers:{apikey:SY.key,Authorization:'Bearer '+at}}).catch(()=>{})};
+/* magic-link sign-in returns here with the session in the address */
+function takeLinkSession(){if(!SY)return false;const h=location.hash;
+ if(/error_description=/.test(h)){const q=new URLSearchParams(h.slice(1));history.replaceState(null,'',location.pathname+location.search+'#today');setTimeout(()=>toast(/expired/i.test(q.get('error_description')||q.get('error_code')||'')?'انتهت صلاحية رابط الدخول، اطلب رمزًا جديدًا':'تعذّر الدخول بالرابط، اطلب رمزًا جديدًا','x'),600);return true}
+ if(!/access_token=/.test(h))return false;const q=new URLSearchParams(h.slice(1));
+ setSession(q.get('access_token'),q.get('refresh_token'));history.replaceState(null,'',location.pathname+location.search+'#today');setTimeout(()=>{toast('أهلًا بك، جارٍ مزامنة تقدمك','check');syncNow(false)},600);return true}
+
 function initDictation(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
  let rec=null,want=false,err='';
@@ -1565,7 +1647,7 @@ function initDictation(){
 /* ================= boot ================= */
 (()=>{
  Q=window.QURAN;if(!Q){$('load').textContent='تعذر تحميل نص المصحف، أعد فتح التطبيق.';return}
- buildIndex();migrate();applySettings();
+ buildIndex();migrate();applySettings();takeLinkSession();
  $('t-j').innerHTML=JZ.map((g,i)=>`<option value="${i+1}">الجزء ${ad(i+1)}، ${esc(Q[GS[g]-1][0])} ${ad(GA[g])}</option>`).join('');
  $('t-s').innerHTML=Q.map((x,i)=>`<option value="${i+1}">${ad(i+1)}، ${esc(x[0])}</option>`).join('');
  const due=dueList(),nx=nextHifz();
@@ -1575,6 +1657,7 @@ function initDictation(){
  renderHist();route();initDictation();
  setTimeout(()=>$('splash').classList.add('out'),300);
  if(!st.onb)setTimeout(onboard,500);
+ if(SY&&AUTH)setTimeout(()=>syncNow(true),1500);
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 }
